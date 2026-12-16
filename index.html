@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sleep Balance</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <main class="container">
@@ -14,15 +13,15 @@
       <p class="sub">개인 수면 데이터를 기록하고 분석하는 웹 프로젝트</p>
 
       <div class="tabs">
-        <button id="login-tab" class="tab active">로그인</button>
-        <button id="signup-tab" class="tab">회원가입</button>
+        <button id="login-tab" class="tab active" type="button">로그인</button>
+        <button id="signup-tab" class="tab" type="button">회원가입</button>
       </div>
 
       <form id="auth-form">
-        <label>이메일</label>
+        <label for="email">이메일</label>
         <input id="email" type="email" placeholder="example@email.com" required>
 
-        <label>비밀번호</label>
+        <label for="password">비밀번호</label>
         <input id="password" type="password" placeholder="6자 이상" minlength="6" required>
 
         <button class="primary" type="submit" id="auth-button">로그인</button>
@@ -36,51 +35,67 @@
           <h1>나의 Sleep Balance</h1>
           <p id="user-email" class="sub"></p>
         </div>
-        <button id="logout-button" class="secondary">로그아웃</button>
+        <button id="logout-button" class="secondary" type="button">로그아웃</button>
       </header>
 
       <div class="grid">
         <section class="card">
-          <h2>오늘의 수면 기록</h2>
+          <h2 id="form-title">오늘의 수면 기록</h2>
           <form id="sleep-form">
-            <label>수면 날짜</label>
+            <label for="date">수면 날짜</label>
             <input id="date" type="date" required>
 
             <div class="two">
               <div>
-                <label>취침 시간</label>
+                <label for="bedtime">취침 시간</label>
                 <input id="bedtime" type="time" required>
               </div>
               <div>
-                <label>기상 시간</label>
+                <label for="wake-time">기상 시간</label>
                 <input id="wake-time" type="time" required>
               </div>
             </div>
 
-            <label>기상 후 컨디션 (1~5)</label>
-            <input id="condition" type="number" min="1" max="5" placeholder="선택: 1~5">
+            <label for="condition">기상 후 컨디션 (1~5)</label>
+            <input id="condition" type="number" min="1" max="5" step="1" placeholder="선택: 1~5">
 
-            <button class="primary" type="submit">수면 기록 저장</button>
+            <button class="primary" type="submit" id="save-button">수면 기록 저장</button>
+            <button class="secondary wide hidden" type="button" id="cancel-edit">수정 취소</button>
           </form>
           <p id="record-message" class="message"></p>
         </section>
 
-        <section class="card">
+        <section class="card" id="analysis-card">
           <h2>최근 7일 분석</h2>
           <div class="stats">
             <div><span>평균 수면</span><strong id="avg-sleep">-</strong></div>
             <div><span>수면 부족 누적</span><strong id="sleep-debt">-</strong></div>
             <div><span>취침시간 변동</span><strong id="bedtime-std">-</strong></div>
-            <div><span>Sleep Score</span><strong id="score">-</strong></div>
+            <div><span>평균 컨디션</span><strong id="avg-condition">-</strong></div>
+            <div><span>다음 수면 추정</span><strong id="next-sleep">-</strong></div>
+            <div class="score-tile"><span>Sleep Score</span><strong id="score">-</strong></div>
           </div>
-          <p id="analysis-text" class="analysis"></p>
+          <p id="analysis-text" class="analysis">수면 기록을 불러오는 중입니다...</p>
+          <p id="score-detail" class="note small"></p>
         </section>
       </div>
 
       <section class="card">
+        <h2>수면 그래프</h2>
+        <p class="note">
+          Python(matplotlib)이 최근 기록을 분석해서 그린 그래프입니다.
+        </p>
+        <p id="charts-empty" class="note">기록이 생기면 그래프가 표시됩니다.</p>
+        <div id="charts-wrap" class="charts hidden">
+          <img id="chart-sleep" alt="최근 수면시간 막대그래프와 다음 수면 추정">
+          <img id="chart-bedtime" alt="취침시각 변화 그래프">
+        </div>
+      </section>
+
+      <section class="card">
         <div class="section-head">
           <h2>내 수면 기록</h2>
-          <button id="refresh-button" class="secondary">새로고침</button>
+          <button id="refresh-button" class="secondary" type="button">새로고침</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -104,7 +119,10 @@
         <h2>프로젝트 모델</h2>
         <p class="note">
           이 버전에서는 청소년의 목표 수면시간을 프로젝트상 8시간으로 두고,
-          최근 7일의 수면시간·취침시간 규칙성을 이용해 지표를 계산합니다.
+          최근 7일 기록으로 Sleep Score를 계산합니다.
+          점수는 평균 수면시간(35%), 수면 부족 누적량(25%),
+          취침시각 규칙성(20%), 기상 후 컨디션(20%)을 합산한 값이며,
+          컨디션 기록이 없으면 나머지 세 항목으로 다시 계산합니다.
           실제 생리학적 Process S/C를 직접 측정하는 값이 아니라 연구용 모델입니다.
         </p>
       </section>
